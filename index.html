@@ -1,0 +1,1374 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>通信OCC工班终端账号密码台账</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #162033;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --brand: #1d4ed8;
+      --brand2: #0f766e;
+      --soft: #eef6ff;
+      --warn: #fff7ed;
+      --danger: #dc2626;
+      --shadow: 0 10px 30px rgba(15, 23, 42, .08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+      background: radial-gradient(circle at top left, #e0f2fe 0, transparent 35%), var(--bg);
+      color: var(--text);
+    }
+    button, input, select { font: inherit; }
+    .page { max-width: 980px; margin: 0 auto; padding: 18px 14px 88px; }
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 20px 14px;
+    }
+    .login-card {
+      width: 100%; max-width: 430px; background: rgba(255,255,255,.92); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,.75); border-radius: 26px; box-shadow: var(--shadow);
+      padding: 26px 22px;
+    }
+    .brand-mark {
+      width: 56px; height: 56px; border-radius: 18px; background: linear-gradient(135deg, #2563eb, #14b8a6);
+      display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; margin-bottom: 18px;
+    }
+    h1 { font-size: 23px; margin: 0 0 8px; letter-spacing: .2px; }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.65; margin: 0 0 22px; }
+    .field { margin: 14px 0; }
+    .field label { display: block; font-size: 13px; color: #374151; margin-bottom: 7px; font-weight: 650; }
+    .field input {
+      width: 100%; height: 48px; border: 1px solid var(--line); border-radius: 14px; padding: 0 14px;
+      background: #fff; outline: none;
+    }
+    .field input:focus { border-color: #2563eb; box-shadow: 0 0 0 4px rgba(37, 99, 235, .12); }
+    .primary {
+      width: 100%; height: 48px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: #fff; font-weight: 750; margin-top: 10px; cursor: pointer;
+    }
+    .error { color: var(--danger); font-size: 13px; min-height: 20px; margin-top: 10px; }
+    .security-note {
+      margin-top: 18px; padding: 12px; background: #fff7ed; border: 1px solid #fed7aa; border-radius: 14px;
+      font-size: 12.5px; line-height: 1.55; color: #9a3412;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 10; margin: -18px -14px 14px; padding: 12px 14px;
+      background: rgba(244,247,251,.86); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(229,231,235,.8);
+    }
+    .topbar-inner { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .title-block strong { display: block; font-size: 18px; }
+    .title-block span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .logout { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px; color: #374151; }
+    .dashboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; box-shadow: 0 6px 18px rgba(15,23,42,.05); }
+    .stat b { font-size: 20px; display: block; }
+    .stat span { color: var(--muted); font-size: 12px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
+    .search-grid { display: grid; grid-template-columns: 1fr 150px; gap: 10px; }
+    .search-grid input, .search-grid select {
+      height: 44px; border: 1px solid var(--line); border-radius: 14px; padding: 0 12px; background: #fff; outline: none;
+    }
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px; }
+    .chip {
+      white-space: nowrap; border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 12px;
+      font-size: 13px; color: #374151;
+    }
+    .chip.active { border-color: #93c5fd; background: var(--soft); color: #1d4ed8; font-weight: 700; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 8px; color: var(--muted); font-size: 13px; }
+    .card-list { display: grid; gap: 12px; }
+    .record-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 8px 22px rgba(15,23,42,.05); }
+    .record-head { padding: 14px; display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px solid #f1f5f9; }
+    .record-title { min-width: 0; }
+    .record-title h3 { margin: 0; font-size: 16px; line-height: 1.35; }
+    .record-title p { margin: 5px 0 0; color: var(--muted); font-size: 12.5px; }
+    .badge { height: fit-content; border-radius: 999px; padding: 5px 9px; font-size: 12px; background: #ecfeff; color: #0f766e; border: 1px solid #a5f3fc; white-space: nowrap; }
+    .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; padding: 12px 14px; }
+    .info { background: #f8fafc; border-radius: 14px; padding: 10px; min-width: 0; }
+    .info .k { display: block; color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+    .info .v { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; word-break: break-all; }
+    .pwd-text.masked { letter-spacing: 2px; }
+    .mini-btn { border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 5px 8px; font-size: 12px; color: #1d4ed8; white-space: nowrap; }
+    .note { margin: 0 14px 14px; background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 14px; padding: 10px; font-size: 12.5px; line-height: 1.55; }
+    .empty { text-align: center; color: var(--muted); padding: 32px 12px; background: #fff; border-radius: 18px; border: 1px dashed #cbd5e1; }
+    .fab {
+      position: fixed; right: 16px; bottom: 18px; border: 0; border-radius: 999px; padding: 12px 16px;
+      background: #111827; color: #fff; box-shadow: 0 12px 28px rgba(17,24,39,.22); font-weight: 700;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%); background: rgba(17,24,39,.92); color: #fff;
+      padding: 9px 13px; border-radius: 999px; font-size: 13px; opacity: 0; pointer-events: none; transition: .2s;
+    }
+    .toast.show { opacity: 1; }
+    .hide { display: none !important; }
+    @media (max-width: 640px) {
+      .dashboard { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat { padding: 12px 10px; }
+      .stat b { font-size: 18px; }
+      .search-grid { grid-template-columns: 1fr; }
+      .info-grid { grid-template-columns: 1fr; }
+      .title-block strong { font-size: 16px; }
+      .record-head { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <section id="loginPage" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-mark">OCC</div>
+      <h1>通信OCC工班账号密码台账</h1>
+      <p class="sub">用于快速检索台式机、服务器、网管软件及系统账号信息。请使用工班预设人员姓名与工号进入。</p>
+      <div class="field">
+        <label for="nameInput">姓名</label>
+        <input id="nameInput" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="jobInput">工号</label>
+        <input id="jobInput" autocomplete="off" inputmode="numeric" />
+      </div>
+      <button class="primary" id="loginBtn">进入系统</button>
+      <div class="error" id="loginError"></div>
+      <div class="security-note">安全提示：当前版本为纯前端静态页面，适合内部原型展示。真实密码不建议长期以明文形式放在 GitHub Pages 中。</div>
+    </div>
+  </section>
+
+  <main id="appPage" class="page hide">
+    <div class="topbar">
+      <div class="topbar-inner">
+        <div class="title-block">
+          <strong>终端账号密码台账</strong>
+          <span id="loginUser">已登录</span>
+        </div>
+        <button class="logout" id="logoutBtn">退出</button>
+      </div>
+    </div>
+
+    <section class="dashboard">
+      <div class="stat"><b id="statTerminals">0</b><span>终端/位置</span></div>
+      <div class="stat"><b id="statAccounts">0</b><span>账号记录</span></div>
+      <div class="stat"><b id="statResults">0</b><span>当前结果</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="search-grid">
+        <input id="searchInput" aria-label="检索" placeholder="输入终端、位置、系统、账号、密码、IP、备注检索" />
+        <select id="systemSelect" aria-label="系统筛选">
+          <option value="">全部系统</option>
+        </select>
+      </div>
+      <div class="chips" id="categoryChips"></div>
+    </section>
+
+    <div class="toolbar">
+      <span id="resultText">共 0 条</span>
+      <span>点击“显示”查看密码</span>
+    </div>
+
+    <section id="list" class="card-list"></section>
+    <button class="fab" id="topBtn">回到顶部</button>
+    <div class="toast" id="toast">已复制</div>
+  </main>
+
+<script>
+const STAFF = [
+  {
+    "name": "刘正升",
+    "jobNo": "06016114"
+  },
+  {
+    "name": "钱新宁",
+    "jobNo": "06001885"
+  },
+  {
+    "name": "段文滨",
+    "jobNo": "06001852"
+  },
+  {
+    "name": "卢娜",
+    "jobNo": "6017514"
+  },
+  {
+    "name": "朱晓群",
+    "jobNo": "06017227"
+  },
+  {
+    "name": "焦梦宸",
+    "jobNo": "06001862"
+  },
+  {
+    "name": "李文越",
+    "jobNo": "06014355"
+  },
+  {
+    "name": "刘洋",
+    "jobNo": "06014725"
+  },
+  {
+    "name": "姜海清",
+    "jobNo": "06013707"
+  },
+  {
+    "name": "崔晓琳",
+    "jobNo": "06000688"
+  },
+  {
+    "name": "张资苒",
+    "jobNo": "6017637"
+  },
+  {
+    "name": "宋子轩",
+    "jobNo": "6017429"
+  }
+];
+const DATA = [
+  {
+    "id": 1,
+    "lineNo": 1,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.84.16",
+    "pcUser": "Administrator",
+    "pcPassword": "无",
+    "softwareUser": "网管账号：zhuanyongdianhua",
+    "softwarePassword": "网管密码：zhanyongdianhua",
+    "note": "查询告警权限"
+  },
+  {
+    "id": 2,
+    "lineNo": 2,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.26.39",
+    "pcUser": "Administrator",
+    "pcPassword": "无",
+    "softwareUser": "网管账号：admin",
+    "softwarePassword": "网管密码：ktt@2019",
+    "note": "管理员权限"
+  },
+  {
+    "id": 3,
+    "lineNo": 3,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "中心设备室",
+    "location": "中心设备室",
+    "ip": "10.8.27.106",
+    "pcUser": "无",
+    "pcPassword": "无",
+    "softwareUser": "Coral交换机账号：无",
+    "softwarePassword": "密码：mcenter",
+    "note": ""
+  },
+  {
+    "id": 4,
+    "lineNo": 4,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "车辆段设备室",
+    "location": "车辆段设备室",
+    "ip": "10.8.95.186",
+    "pcUser": "无",
+    "pcPassword": "无",
+    "softwareUser": "Coral网关账号：无",
+    "softwarePassword": "密码：mcenter",
+    "note": ""
+  },
+  {
+    "id": 5,
+    "lineNo": 5,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "车辆段设备室",
+    "location": "车辆段设备室",
+    "ip": "10.8.29.155",
+    "pcUser": "无",
+    "pcPassword": "无",
+    "softwareUser": "主控单元账号：aeonixadmin",
+    "softwarePassword": "密码：TongXin@8HX",
+    "note": ""
+  },
+  {
+    "id": 6,
+    "lineNo": 6,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "车站设备室",
+    "location": "车站设备室",
+    "ip": "10.8.22.17",
+    "pcUser": "无",
+    "pcPassword": "无",
+    "softwareUser": "Coral网关账号：无",
+    "softwarePassword": "密码：mcenter",
+    "note": ""
+  },
+  {
+    "id": 7,
+    "lineNo": 7,
+    "category": "专用通信",
+    "system": "专用电话系统",
+    "terminal": "车站设备室",
+    "location": "车站设备室",
+    "ip": "10.8.16.8",
+    "pcUser": "无",
+    "pcPassword": "无",
+    "softwareUser": "主控单元账号：aeonixadmin",
+    "softwarePassword": "密码：TongXin@8HX",
+    "note": ""
+  },
+  {
+    "id": 8,
+    "lineNo": 8,
+    "category": "专用通信",
+    "system": "集中告警系统",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.70.151",
+    "pcUser": "无",
+    "pcPassword": "无",
+    "softwareUser": "网管账号：zby1",
+    "softwarePassword": "密码：zby123456",
+    "note": ""
+  },
+  {
+    "id": 9,
+    "lineNo": 9,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "网管室-网管终端",
+    "location": "网管室-网管终端",
+    "ip": "10.8.50.45",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 10,
+    "lineNo": 10,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "网管室-回放终端",
+    "location": "网管室-回放终端",
+    "ip": "10.8.73.90",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "TongXin8HX",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 11,
+    "lineNo": 11,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "网管室-回放终端",
+    "location": "网管室-回放终端",
+    "ip": "10.8.18.104",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "TongXin8HX",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 12,
+    "lineNo": 12,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "通信机房-网管服务器",
+    "location": "通信机房-网管服务器",
+    "ip": "10.8.96.54",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "",
+    "softwarePassword": "",
+    "note": "服务器操作系统登录密码"
+  },
+  {
+    "id": 13,
+    "lineNo": 13,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-行调1",
+    "location": "指挥大厅-行调1",
+    "ip": "10.8.8.248",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 14,
+    "lineNo": 14,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-行调2",
+    "location": "指挥大厅-行调2",
+    "ip": "10.8.82.84",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 15,
+    "lineNo": 15,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-防灾",
+    "location": "指挥大厅-防灾",
+    "ip": "10.8.92.193",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 16,
+    "lineNo": 16,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-值班主任",
+    "location": "指挥大厅-值班主任",
+    "ip": "10.8.9.217",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 17,
+    "lineNo": 17,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-电调1",
+    "location": "指挥大厅-电调1",
+    "ip": "10.8.43.32",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 18,
+    "lineNo": 18,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-电调2",
+    "location": "指挥大厅-电调2",
+    "ip": "10.8.33.224",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 19,
+    "lineNo": 19,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-信调",
+    "location": "指挥大厅-信调",
+    "ip": "10.8.76.226",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 20,
+    "lineNo": 20,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-终端",
+    "location": "指挥大厅-终端",
+    "ip": "10.8.92.150",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有切大屏功能"
+  },
+  {
+    "id": 21,
+    "lineNo": 21,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "指挥大厅-地保监控终端",
+    "location": "指挥大厅-地保监控终端",
+    "ip": "10.8.37.102",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 22,
+    "lineNo": 22,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "车站控制室防灾终端",
+    "location": "车站控制室防灾终端",
+    "ip": "10.8.88.116",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 23,
+    "lineNo": 23,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "车站控制室行车终端",
+    "location": "车站控制室行车终端",
+    "ip": "10.8.17.3",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 24,
+    "lineNo": 24,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "消防控制室监控终端",
+    "location": "消防控制室监控终端",
+    "ip": "10.8.65.152",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 25,
+    "lineNo": 25,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "信号控制室监控终端",
+    "location": "信号控制室监控终端",
+    "ip": "10.8.69.154",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 26,
+    "lineNo": 26,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "DDC监控终端3",
+    "location": "DDC监控终端3",
+    "ip": "10.8.26.177",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 27,
+    "lineNo": 27,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "红岛社会停车场-监控终端",
+    "location": "红岛社会停车场-监控终端",
+    "ip": "10.8.34.88",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": ""
+  },
+  {
+    "id": 28,
+    "lineNo": 28,
+    "category": "专用通信",
+    "system": "CCTV",
+    "terminal": "红岛社会停车场-网管终端",
+    "location": "红岛社会停车场-网管终端",
+    "ip": "10.8.7.158",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": ""
+  },
+  {
+    "id": 29,
+    "lineNo": 29,
+    "category": "专用通信",
+    "system": "PIS",
+    "terminal": "中心网管室1台",
+    "location": "中心网管室1台",
+    "ip": "10.8.49.227",
+    "pcUser": "user",
+    "pcPassword": "hisense@123",
+    "softwareUser": "admin",
+    "softwarePassword": "hisense@123",
+    "note": ""
+  },
+  {
+    "id": 30,
+    "lineNo": 30,
+    "category": "专用通信",
+    "system": "PIS",
+    "terminal": "中心编播室7台",
+    "location": "中心编播室7台",
+    "ip": "10.8.25.20",
+    "pcUser": "user",
+    "pcPassword": "hisense@123",
+    "softwareUser": "admin",
+    "softwarePassword": "hisense@123",
+    "note": ""
+  },
+  {
+    "id": 31,
+    "lineNo": 31,
+    "category": "专用通信",
+    "system": "车地无线",
+    "terminal": "编播室-网管",
+    "location": "编播室-网管",
+    "ip": "10.8.97.77",
+    "pcUser": "pis",
+    "pcPassword": "hisense@123",
+    "softwareUser": "admin",
+    "softwarePassword": "admin",
+    "note": ""
+  },
+  {
+    "id": 32,
+    "lineNo": 32,
+    "category": "专用通信",
+    "system": "车地无线",
+    "terminal": "设备室-PIS机柜3-通信控制器",
+    "location": "设备室-PIS机柜3-通信控制器",
+    "ip": "10.8.36.78",
+    "pcUser": "root",
+    "pcPassword": "wim123",
+    "softwareUser": "",
+    "softwarePassword": "",
+    "note": ""
+  },
+  {
+    "id": 33,
+    "lineNo": 33,
+    "category": "专用通信",
+    "system": "车地无线",
+    "terminal": "设备室-PIS机柜3-网管服务器",
+    "location": "设备室-PIS机柜3-网管服务器",
+    "ip": "10.8.50.164",
+    "pcUser": "amdinistrator",
+    "pcPassword": "13554206993",
+    "softwareUser": "",
+    "softwarePassword": "",
+    "note": ""
+  },
+  {
+    "id": 34,
+    "lineNo": 34,
+    "category": "专用通信",
+    "system": "电源",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.16.76",
+    "pcUser": "Administrator",
+    "pcPassword": "",
+    "softwareUser": "Admin1/管理员",
+    "softwarePassword": "Admin1",
+    "note": "可自行修改"
+  },
+  {
+    "id": 35,
+    "lineNo": 35,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "网管室-二次开发网管终端",
+    "location": "网管室-二次开发网管终端",
+    "ip": "10.8.17.204",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "二次开发网管软件打开账号：admin",
+    "softwarePassword": "密码：123",
+    "note": ""
+  },
+  {
+    "id": 36,
+    "lineNo": 36,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "网管室-原装网管终端",
+    "location": "网管室-原装网管终端",
+    "ip": "10.8.12.190",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "原装网管用户名：SYSTEMS",
+    "softwarePassword": "密码：SYSTEMS",
+    "note": ""
+  },
+  {
+    "id": 37,
+    "lineNo": 37,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "指挥大厅-行调1",
+    "location": "指挥大厅-行调1",
+    "ip": "10.8.81.85",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：XD180011",
+    "softwarePassword": "密码：XD180011",
+    "note": ""
+  },
+  {
+    "id": 38,
+    "lineNo": 38,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "指挥大厅-行调2",
+    "location": "指挥大厅-行调2",
+    "ip": "10.8.69.60",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：XD180012",
+    "softwarePassword": "密码：XD180012",
+    "note": ""
+  },
+  {
+    "id": 39,
+    "lineNo": 39,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "指挥大厅-行调3",
+    "location": "指挥大厅-行调3",
+    "ip": "10.8.32.152",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：XD180013",
+    "softwarePassword": "密码：XD180013",
+    "note": ""
+  },
+  {
+    "id": 40,
+    "lineNo": 40,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "指挥大厅-行调4",
+    "location": "指挥大厅-行调4",
+    "ip": "10.8.36.19",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：XD180014",
+    "softwarePassword": "密码：XD180013",
+    "note": ""
+  },
+  {
+    "id": 41,
+    "lineNo": 41,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "指挥大厅-维调",
+    "location": "指挥大厅-维调",
+    "ip": "10.8.29.88",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：WD",
+    "softwarePassword": "密码：WD",
+    "note": ""
+  },
+  {
+    "id": 42,
+    "lineNo": 42,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "指挥大厅-防灾调度",
+    "location": "指挥大厅-防灾调度",
+    "ip": "10.8.19.69",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：HD",
+    "softwarePassword": "密码：HD",
+    "note": ""
+  },
+  {
+    "id": 43,
+    "lineNo": 43,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "车辆段-信号调度",
+    "location": "车辆段-信号调度",
+    "ip": "10.8.52.30",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：CD1",
+    "softwarePassword": "密码：CD1",
+    "note": ""
+  },
+  {
+    "id": 44,
+    "lineNo": 44,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "车辆段-运转调度",
+    "location": "车辆段-运转调度",
+    "ip": "10.8.87.194",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "软件用户：WD1",
+    "softwarePassword": "密码：WD1",
+    "note": ""
+  },
+  {
+    "id": 45,
+    "lineNo": 45,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "CAD调度服务器1",
+    "location": "CAD调度服务器1",
+    "ip": "10.8.94.57",
+    "pcUser": "administrator",
+    "pcPassword": "",
+    "softwareUser": "登录名：administrator",
+    "softwarePassword": "密码：ZTE123abc123",
+    "note": ""
+  },
+  {
+    "id": 46,
+    "lineNo": 46,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "CAD调度服务器2",
+    "location": "CAD调度服务器2",
+    "ip": "10.8.45.206",
+    "pcUser": "administrator",
+    "pcPassword": "",
+    "softwareUser": "登录名：administrator",
+    "softwarePassword": "密码：ZTE123abc123",
+    "note": ""
+  },
+  {
+    "id": 47,
+    "lineNo": 47,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "网管服务器",
+    "location": "网管服务器",
+    "ip": "10.8.52.213",
+    "pcUser": "administrator",
+    "pcPassword": "",
+    "softwareUser": "登录名：administrator",
+    "softwarePassword": "密码：ZTE123abc123",
+    "note": ""
+  },
+  {
+    "id": 48,
+    "lineNo": 48,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "录音服务器",
+    "location": "录音服务器",
+    "ip": "10.8.73.185",
+    "pcUser": "administrator",
+    "pcPassword": "",
+    "softwareUser": "登录名：administrator",
+    "softwarePassword": "密码：ZTE123abc123",
+    "note": ""
+  },
+  {
+    "id": 49,
+    "lineNo": 49,
+    "category": "专用通信",
+    "system": "专用无线",
+    "terminal": "录音查询浏览器",
+    "location": "录音查询浏览器",
+    "ip": "10.8.81.104",
+    "pcUser": "",
+    "pcPassword": "",
+    "softwareUser": "登陆名：QDML08",
+    "softwarePassword": "密码：123456",
+    "note": ""
+  },
+  {
+    "id": 50,
+    "lineNo": 50,
+    "category": "专用通信",
+    "system": "办公自动化",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.13.92",
+    "pcUser": "administrator",
+    "pcPassword": "QDM8@zte",
+    "softwareUser": "admin",
+    "softwarePassword": "QDM8@zte",
+    "note": "管理员权限"
+  },
+  {
+    "id": 51,
+    "lineNo": 51,
+    "category": "专用通信",
+    "system": "办公自动化",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.96.226",
+    "pcUser": "administrator",
+    "pcPassword": "QDM8@zte",
+    "softwareUser": "admin",
+    "softwarePassword": "QDM8@zte",
+    "note": "管理员权限"
+  },
+  {
+    "id": 52,
+    "lineNo": 52,
+    "category": "专用通信",
+    "system": "专用传输",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.7.19",
+    "pcUser": "Administrator",
+    "pcPassword": "QDM8zte",
+    "softwareUser": "admin",
+    "softwarePassword": "",
+    "note": "未设置密码"
+  },
+  {
+    "id": 53,
+    "lineNo": 53,
+    "category": "专用通信",
+    "system": "专用传输",
+    "terminal": "中心专用通信机房服务器",
+    "location": "中心专用通信机房服务器",
+    "ip": "10.8.30.166",
+    "pcUser": "Administrator",
+    "pcPassword": "QDM8zte",
+    "softwareUser": "",
+    "softwarePassword": "",
+    "note": ""
+  },
+  {
+    "id": 54,
+    "lineNo": 55,
+    "category": "专用通信",
+    "system": "录音系统",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.99.46",
+    "pcUser": "administrator",
+    "pcPassword": "feiyue",
+    "softwareUser": "网管账号：etlog",
+    "softwarePassword": "密码：123",
+    "note": "管理员权限"
+  },
+  {
+    "id": 55,
+    "lineNo": 56,
+    "category": "专用通信",
+    "system": "录音系统",
+    "terminal": "中心设备室",
+    "location": "中心设备室",
+    "ip": "10.8.68.195",
+    "pcUser": "etlog",
+    "pcPassword": "feiyue",
+    "softwareUser": "软件账号：etlog",
+    "softwarePassword": "密码：123",
+    "note": "管理员权限"
+  },
+  {
+    "id": 56,
+    "lineNo": 57,
+    "category": "专用通信",
+    "system": "广播系统",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.61.186",
+    "pcUser": "",
+    "pcPassword": "",
+    "softwareUser": "2",
+    "softwarePassword": "2",
+    "note": ""
+  },
+  {
+    "id": 57,
+    "lineNo": 58,
+    "category": "专用通信",
+    "system": "时钟系统",
+    "terminal": "控制中心网管室",
+    "location": "控制中心网管室",
+    "ip": "10.8.77.42",
+    "pcUser": "Administrator",
+    "pcPassword": "123",
+    "softwareUser": "无",
+    "softwarePassword": "无",
+    "note": ""
+  },
+  {
+    "id": 58,
+    "lineNo": 59,
+    "category": "专用通信",
+    "system": "公务电话",
+    "terminal": "中心网管室",
+    "location": "中心网管室",
+    "ip": "10.8.47.244",
+    "pcUser": "administrator",
+    "pcPassword": "abc！123",
+    "softwareUser": "admin",
+    "softwarePassword": "无",
+    "note": "管理员权限"
+  },
+  {
+    "id": 59,
+    "lineNo": 60,
+    "category": "专用通信",
+    "system": "公务电话",
+    "terminal": "中心网管室计费终端",
+    "location": "中心网管室计费终端",
+    "ip": "10.8.23.167",
+    "pcUser": "administrator",
+    "pcPassword": "无",
+    "softwareUser": "详见附件",
+    "softwarePassword": "详见附件",
+    "note": "详见附件"
+  },
+  {
+    "id": 60,
+    "lineNo": 61,
+    "category": "专用通信",
+    "system": "公务电话",
+    "terminal": "中心网管室话务台终端",
+    "location": "中心网管室话务台终端",
+    "ip": "10.8.11.88",
+    "pcUser": "administrator",
+    "pcPassword": "无",
+    "softwareUser": "详见附件",
+    "softwarePassword": "详见附件",
+    "note": "详见附件"
+  },
+  {
+    "id": 61,
+    "lineNo": 1,
+    "category": "公安通信",
+    "system": "消防无线",
+    "terminal": "公安分局3楼",
+    "location": "公安分局3楼",
+    "ip": "10.8.89.78",
+    "pcUser": "",
+    "pcPassword": "",
+    "softwareUser": "motosec",
+    "softwarePassword": "Motorola12",
+    "note": ""
+  },
+  {
+    "id": 62,
+    "lineNo": 2,
+    "category": "公安通信",
+    "system": "公安电源",
+    "terminal": "公安分局3楼",
+    "location": "公安分局3楼",
+    "ip": "10.8.21.44",
+    "pcUser": "Administrator",
+    "pcPassword": "",
+    "softwareUser": "Admin1/管理员",
+    "softwarePassword": "Admin1",
+    "note": "可自行修改"
+  },
+  {
+    "id": 63,
+    "lineNo": 3,
+    "category": "公安通信",
+    "system": "公安CCTV",
+    "terminal": "车站警务室监控终端",
+    "location": "车站警务室监控终端",
+    "ip": "10.8.75.69",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有录像查询功能"
+  },
+  {
+    "id": 64,
+    "lineNo": 4,
+    "category": "公安通信",
+    "system": "公安CCTV",
+    "terminal": "车站警务室分析终端",
+    "location": "车站警务室分析终端",
+    "ip": "10.8.62.53",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员",
+    "softwarePassword": "1",
+    "note": ""
+  },
+  {
+    "id": 65,
+    "lineNo": 5,
+    "category": "公安通信",
+    "system": "公安CCTV",
+    "terminal": "派出所终端",
+    "location": "派出所终端",
+    "ip": "10.8.3.229",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有录像查"
+  },
+  {
+    "id": 66,
+    "lineNo": 6,
+    "category": "公安通信",
+    "system": "公安CCTV",
+    "terminal": "派出所终端",
+    "location": "派出所终端",
+    "ip": "10.8.22.88",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "操作员/管理员",
+    "softwarePassword": "1/1896",
+    "note": "管理员具有录像查询功能"
+  },
+  {
+    "id": 67,
+    "lineNo": 7,
+    "category": "公安通信",
+    "system": "公安CCTV",
+    "terminal": "公安通信机房-视频分析服务器",
+    "location": "公安通信机房-视频分析服务器",
+    "ip": "10.8.64.95",
+    "pcUser": "administrator",
+    "pcPassword": "1",
+    "softwareUser": "",
+    "softwarePassword": "",
+    "note": "服务器操作系统登录密码"
+  },
+  {
+    "id": 68,
+    "lineNo": 8,
+    "category": "公安通信",
+    "system": "公安OA",
+    "terminal": "地铁分局",
+    "location": "地铁分局",
+    "ip": "10.8.45.127",
+    "pcUser": "zte",
+    "pcPassword": "QDM8@zte",
+    "softwareUser": "admin",
+    "softwarePassword": "QDM8@zte",
+    "note": "管理员权限"
+  },
+  {
+    "id": 69,
+    "lineNo": 9,
+    "category": "公安通信",
+    "system": "公安视频传输",
+    "terminal": "地铁分局",
+    "location": "地铁分局",
+    "ip": "10.8.19.101",
+    "pcUser": "zte",
+    "pcPassword": "QDM8@zte",
+    "softwareUser": "admin",
+    "softwarePassword": "QDM8@zte",
+    "note": "管理员权限"
+  }
+];
+
+let currentCategory = "";
+let visibleData = DATA.slice();
+
+const $ = (id) => document.getElementById(id);
+const loginPage = $("loginPage");
+const appPage = $("appPage");
+const list = $("list");
+
+function cleanText(v) {
+  return (v === null || v === undefined) ? "" : String(v);
+}
+
+function normalize(v) {
+  return cleanText(v).toLowerCase().replace(/\s+/g, "");
+}
+
+function escapeHTML(str) {
+  return cleanText(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+}
+
+function login() {
+  const name = cleanText($("nameInput").value).trim();
+  const jobNo = cleanText($("jobInput").value).trim();
+  const found = STAFF.find(s => s.name === name && s.jobNo === jobNo);
+  if (!found) {
+    $("loginError").textContent = "姓名或工号不匹配，请核对后重新输入。";
+    return;
+  }
+  sessionStorage.setItem("occLoginUser", JSON.stringify(found));
+  enterApp(found);
+}
+
+function enterApp(user) {
+  loginPage.classList.add("hide");
+  appPage.classList.remove("hide");
+  $("loginUser").textContent = `${user.name}｜${user.jobNo}`;
+  initFilters();
+  render();
+}
+
+function logout() {
+  sessionStorage.removeItem("occLoginUser");
+  location.reload();
+}
+
+function initFilters() {
+  const systems = [...new Set(DATA.map(x => x.system).filter(Boolean))].sort();
+  $("systemSelect").innerHTML = '<option value="">全部系统</option>' + systems.map(s => `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`).join("");
+
+  const categories = ["全部类别", ...new Set(DATA.map(x => x.category).filter(Boolean))];
+  $("categoryChips").innerHTML = categories.map((c, i) => `<button class="chip ${i===0?'active':''}" data-cat="${i===0?'':escapeHTML(c)}">${escapeHTML(c)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentCategory = btn.dataset.cat || "";
+    render();
+  }));
+}
+
+function recordMatches(item, keyword) {
+  if (!keyword) return true;
+  const all = [
+    item.category, item.system, item.terminal, item.location, item.ip,
+    item.pcUser, item.pcPassword, item.softwareUser, item.softwarePassword, item.note
+  ].map(normalize).join("|");
+  return all.includes(keyword);
+}
+
+function filterData() {
+  const keyword = normalize($("searchInput").value);
+  const sys = $("systemSelect").value;
+  visibleData = DATA.filter(item => {
+    const okCategory = !currentCategory || item.category === currentCategory;
+    const okSystem = !sys || item.system === sys;
+    const okKeyword = recordMatches(item, keyword);
+    return okCategory && okSystem && okKeyword;
+  });
+}
+
+function fieldBlock(label, value, canCopy = true, isPassword = false) {
+  const safe = escapeHTML(value || "无");
+  const masked = isPassword && value && value !== "无";
+  return `<div class="info">
+    <span class="k">${label}</span>
+    <span class="v">
+      <span class="${masked ? 'pwd-text masked' : ''}" data-real="${escapeHTML(value || '')}">${masked ? '••••••••' : safe}</span>
+      ${masked ? '<button class="mini-btn show-pwd">显示</button>' : ''}
+      ${canCopy && value ? `<button class="mini-btn copy" data-copy="${escapeHTML(value)}">复制</button>` : ''}
+    </span>
+  </div>`;
+}
+
+function render() {
+  filterData();
+  const terminals = new Set(DATA.map(x => x.terminal).filter(Boolean)).size;
+  $("statTerminals").textContent = terminals;
+  $("statAccounts").textContent = DATA.length;
+  $("statResults").textContent = visibleData.length;
+  $("resultText").textContent = `共 ${visibleData.length} 条记录`;
+
+  if (!visibleData.length) {
+    list.innerHTML = '<div class="empty">没有检索到对应记录，请更换关键词或筛选条件。</div>';
+    return;
+  }
+
+  list.innerHTML = visibleData.map(item => `
+    <article class="record-card">
+      <div class="record-head">
+        <div class="record-title">
+          <h3>${escapeHTML(item.terminal || "未填写位置")}</h3>
+          <p>${escapeHTML(item.system || "未填写系统")} · ${escapeHTML(item.category || "未填写类别")} · IP：${escapeHTML(item.ip)}</p>
+        </div>
+        <span class="badge">${escapeHTML(item.location || "未填写位置")}</span>
+      </div>
+      <div class="info-grid">
+        ${fieldBlock("台式机位置", item.location, false)}
+        ${fieldBlock("IP 地址", item.ip)}
+        ${fieldBlock("开机/系统账号", item.pcUser)}
+        ${fieldBlock("开机/系统密码", item.pcPassword, true, true)}
+        ${fieldBlock("软件/网管账号", item.softwareUser)}
+        ${fieldBlock("软件/网管密码", item.softwarePassword, true, true)}
+      </div>
+      ${item.note ? `<p class="note">备注：${escapeHTML(item.note)}</p>` : ""}
+    </article>
+  `).join("");
+
+  bindCardButtons();
+}
+
+function bindCardButtons() {
+  document.querySelectorAll(".copy").forEach(btn => btn.addEventListener("click", async () => {
+    const txt = btn.dataset.copy || "";
+    try {
+      await navigator.clipboard.writeText(txt);
+      showToast("已复制");
+    } catch (e) {
+      showToast("复制失败，请长按手动复制");
+    }
+  }));
+  document.querySelectorAll(".show-pwd").forEach(btn => btn.addEventListener("click", () => {
+    const span = btn.parentElement.querySelector(".pwd-text");
+    const showing = btn.textContent === "隐藏";
+    if (showing) {
+      span.textContent = "••••••••";
+      span.classList.add("masked");
+      btn.textContent = "显示";
+    } else {
+      span.textContent = span.dataset.real || "";
+      span.classList.remove("masked");
+      btn.textContent = "隐藏";
+    }
+  }));
+}
+
+function showToast(text) {
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 1400);
+}
+
+$("loginBtn").addEventListener("click", login);
+$("nameInput").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("jobInput").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("logoutBtn").addEventListener("click", logout);
+$("searchInput").addEventListener("input", render);
+$("systemSelect").addEventListener("change", render);
+$("topBtn").addEventListener("click", () => window.scrollTo({top:0, behavior:"smooth"}));
+
+const saved = sessionStorage.getItem("occLoginUser");
+if (saved) {
+  try { enterApp(JSON.parse(saved)); } catch(e) { sessionStorage.removeItem("occLoginUser"); }
+}
+</script>
+</body>
+</html>
